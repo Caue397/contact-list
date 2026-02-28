@@ -1,26 +1,54 @@
-import React from 'react';
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from 'react';
+import ContactList from './components/ContactList/ContactList';
+import ContactForm from './components/ContactForm/ContactForm';
+import { Contact } from './store/contactsSlice';
+import {
+  GlobalStyle,
+  PageWrapper,
+  Header,
+  AppTitle,
+  AddButton,
+  Main,
+} from './App.styles';
 
-function App() {
+const App: React.FC = () => {
+  const [isFormOpen, setIsFormOpen] = useState(false);
+  const [contactToEdit, setContactToEdit] = useState<Contact | null>(null);
+
+  const openAddForm = () => {
+    setContactToEdit(null);
+    setIsFormOpen(true);
+  };
+
+  const openEditForm = (contact: Contact) => {
+    setContactToEdit(contact);
+    setIsFormOpen(true);
+  };
+
+  const closeForm = () => {
+    setIsFormOpen(false);
+    setContactToEdit(null);
+  };
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.tsx</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <>
+      <GlobalStyle />
+      <PageWrapper>
+        <Header>
+          <AppTitle>📋 Lista de Contatos</AppTitle>
+          <AddButton onClick={openAddForm}>+ Novo Contato</AddButton>
+        </Header>
+
+        <Main>
+          <ContactList onEdit={openEditForm} />
+        </Main>
+
+        {isFormOpen && (
+          <ContactForm contactToEdit={contactToEdit} onClose={closeForm} />
+        )}
+      </PageWrapper>
+    </>
   );
-}
+};
 
 export default App;
